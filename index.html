@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codelingo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fira+Code:wght@500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0f0f1a;color:#e8e8f0;font-family:'Nunito',sans-serif;min-height:100%}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:#0f0f1a}
+.screen{display:none}.screen.active{display:block}
+@keyframes pop{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.ob{padding:28px 20px}
+.logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:28px}
+.logo-ico{width:48px;height:48px;background:#58cc02;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:900}
+.logo-txt{font-size:26px;font-weight:900;color:#fff}.logo-txt span{color:#58cc02}
+.ob-title{font-size:20px;font-weight:900;color:#fff;text-align:center;margin-bottom:8px}
+.ob-sub{font-size:13px;color:#8888aa;text-align:center;margin-bottom:26px;line-height:1.6;font-weight:600}
+.sec{font-size:11px;font-weight:800;color:#6666aa;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.cc{background:#1a1a2e;border:2.5px solid #2a2a4a;border-radius:18px;padding:16px 10px;cursor:pointer;text-align:center;transition:all 0.18s;position:relative}
+.cc:hover{border-color:#58cc02;transform:translateY(-2px)}
+.cc.sel{border-color:#58cc02;background:#0f200f}
+.cc.sel::after{content:'ok';position:absolute;top:8px;right:10px;color:#58cc02;font-weight:900;font-size:12px}
+.cc .emo{font-size:44px;display:block;margin-bottom:6px;line-height:1}
+.cc .cnm{font-size:14px;font-weight:900;color:#fff}
+.cc .cro{font-size:11px;color:#8888aa;font-weight:700;margin-top:2px}
+.cc .ctr{font-size:11px;color:#58cc02;font-weight:700;margin-top:6px;background:rgba(88,204,2,0.1);border-radius:8px;padding:3px 8px;display:inline-block}
+.llist{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.lc{background:#1a1a2e;border:2.5px solid #2a2a4a;border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all 0.18s}
+.lc:hover{border-color:#58cc02}.lc.sel{border-color:#58cc02;background:#0f200f}
+.lc-ico{font-size:28px;width:40px;text-align:center;flex-shrink:0}
+.lc-info{flex:1}.lc-nm{font-size:14px;font-weight:800;color:#fff}
+.lc-ds{font-size:11px;color:#8888aa;font-weight:600;margin-top:2px}
+.bdg{font-size:11px;font-weight:800;border-radius:8px;padding:3px 9px}
+.bg{background:rgba(88,204,2,0.15);color:#58cc02}
+.ba{background:rgba(250,199,117,0.15);color:#fac775}
+.br{background:rgba(226,75,74,0.15);color:#e24b4a}
+.gobtn{width:100%;padding:16px;background:#58cc02;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:#fff;cursor:pointer;transition:all 0.2s;margin-top:4px}
+.gobtn:hover{background:#46a302}.gobtn:disabled{background:#2a2a4a;color:#5a5a7a;cursor:default}
+.hhdr{background:#1a1a2e;padding:18px 20px;border-bottom:1px solid #2a2a4a}
+.hrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hmsc{font-size:36px;cursor:pointer;flex-shrink:0}
+.pnm{font-size:16px;font-weight:900;color:#fff}.plv{font-size:12px;color:#58cc02;font-weight:700}
+.pills{display:flex;gap:8px;margin-left:auto}
+.pill{display:flex;align-items:center;gap:5px;background:#0f0f1a;border:1px solid #2a2a4a;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700}
+.xprow{display:flex;justify-content:space-between;font-size:11px;color:#8888aa;font-weight:700;margin-bottom:5px}
+.xptrack{background:#0f0f1a;border-radius:8px;height:8px;overflow:hidden;border:1px solid #2a2a4a}
+.xpbar{height:100%;background:#58cc02;border-radius:8px;transition:width 0.5s}
+.lwrap{padding:0 20px 24px}
+.lttl{font-size:11px;font-weight:800;color:#6666aa;letter-spacing:1.5px;text-transform:uppercase;padding:20px 0 12px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lngc{background:#1a1a2e;border:2px solid #2a2a4a;border-radius:16px;padding:16px 14px;cursor:pointer;transition:all 0.2s}
+.lngc:hover:not(.lkd){border-color:#58cc02;transform:translateY(-2px)}
+.lngc.lkd{opacity:0.38;cursor:default}
+.lico{font-size:32px;margin-bottom:8px;display:block}
+.lnm{font-size:14px;font-weight:800;color:#fff}
+.lds{font-size:11px;color:#8888aa;font-weight:700;margin-top:2px}
+.lprog{margin-top:10px;background:#0f0f1a;border-radius:5px;height:5px;overflow:hidden}
+.lfill{height:100%;border-radius:5px}
+.lshdr{background:#1a1a2e;padding:14px 20px;border-bottom:1px solid #2a2a4a;display:flex;align-items:center;gap:12px}
+.back{background:none;border:none;color:#8888aa;font-size:22px;cursor:pointer;padding:0;font-family:inherit}
+.back:hover{color:#fff}
+.lshinfo{flex:1}.lshnm{font-size:18px;font-weight:900;color:#fff}.lshtg{font-size:12px;color:#8888aa;font-weight:600}
+.lsbody{padding:16px 20px}
+.uttl{font-size:11px;font-weight:800;color:#6666aa;letter-spacing:1.5px;text-transform:uppercase;margin:16px 0 10px;padding-top:16px;border-top:1px solid #1e1e3a}
+.uttl:first-child{border-top:none;padding-top:0;margin-top:0}
+.lrow{display:flex;align-items:center;gap:12px;background:#1a1a2e;border:2px solid #2a2a4a;border-radius:14px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:all 0.2s}
+.lrow:hover:not(.lk){border-color:#58cc02}
+.lrow.lk{opacity:0.32;cursor:default;pointer-events:none}
+.lrow.dn{border-color:rgba(88,204,2,0.45)}
+.lrow.cur{border-color:#58cc02;box-shadow:0 0 0 3px rgba(88,204,2,0.12)}
+.libox{width:42px;height:42px;border-radius:12px;background:rgba(88,204,2,0.08);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ltxt{flex:1}.lnmlbl{font-size:14px;font-weight:800;color:#fff}
+.ldslbl{font-size:11px;color:#8888aa;font-weight:600;margin-top:2px}
+.lrgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.lxp{font-size:11px;font-weight:800;color:#58cc02;background:rgba(88,204,2,0.1);border-radius:7px;padding:3px 7px}
+.lqs{font-size:10px;color:#6666aa;font-weight:700}
+.qhdr{padding:14px 20px;display:flex;align-items:center;gap:12px;background:#1a1a2e;border-bottom:1px solid #2a2a4a}
+.qtrack{flex:1;background:#2a2a4a;border-radius:8px;height:10px;overflow:hidden}
+.qfill{height:100%;background:#58cc02;border-radius:8px;transition:width 0.4s}
+.hts{display:flex;gap:3px;flex-shrink:0}
+.ht{font-size:20px;transition:all 0.3s}.ht.lost{opacity:0.15;transform:scale(0.75)}
+.qbody{padding:14px 20px}
+.qbdg{display:inline-flex;align-items:center;gap:6px;background:#1a1a2e;border:1px solid #2a2a4a;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;color:#aaaacc;margin-bottom:14px}
+.srow{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.smsc{font-size:50px;flex-shrink:0}
+.bub{background:#1a1a2e;border:2px solid #2a2a4a;border-radius:16px 16px 16px 4px;padding:11px 14px;flex:1}
+.bmsg{font-size:13px;color:#e8e8f0;font-weight:700;line-height:1.5}
+.bsub{font-size:10px;color:#8888aa;margin-top:3px;font-weight:600}
+.dots{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#2a2a4a;transition:background 0.3s;flex-shrink:0}
+.dot.ok{background:#58cc02}.dot.no{background:#ff4b4b}
+.dot.cur{background:#fac775;animation:pulse 1s infinite}.dot.retry{background:#ff9900}
+.qcard{background:#1a1a2e;border:2px solid #2a2a4a;border-radius:16px;padding:18px;margin-bottom:14px}
+.qtype{font-size:10px;font-weight:800;color:#6666aa;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.qtxt{font-size:16px;font-weight:700;color:#fff;line-height:1.5}
+.code{font-family:'Fira Code',monospace;background:#08080f;border:1px solid #1e1e3a;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px;color:#e8e8f0;line-height:1.8;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.blank{display:inline-block;background:#2a2a4a;border-radius:4px;min-width:100px;height:24px;border-bottom:2px solid #58cc02;vertical-align:middle;text-align:center;line-height:24px;font-size:12px;color:#58cc02;font-weight:700;padding:0 8px;font-family:'Fira Code',monospace}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.opt{background:#1a1a2e;border:2px solid #2a2a4a;border-radius:12px;padding:12px 10px;cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#fff;line-height:1.4;width:100%;transition:all 0.15s}
+.opt:hover:not(:disabled){border-color:#58cc02;background:#0a1f0a}
+.opt.ok{border-color:#58cc02;background:rgba(88,204,2,0.1)}
+.opt.no{border-color:#ff4b4b;background:rgba(255,75,75,0.1);animation:shake 0.3s}
+.opt:disabled{cursor:default}
+.optcode{font-family:'Fira Code',monospace;font-size:12px;color:#c792ea;display:block;margin-top:3px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:#1a1a2e;border:2px solid #2a2a4a;border-radius:10px;padding:8px 14px;cursor:pointer;font-family:'Fira Code',monospace;font-size:13px;color:#c792ea;font-weight:600;transition:all 0.15s}
+.chip:hover{border-color:#58cc02;background:#0a1f0a}
+.chip.on{border-color:#58cc02;background:#0a1f0a}
+.fb{border-radius:14px;padding:14px;margin-bottom:14px;display:none}
+.fb.ok{background:rgba(88,204,2,0.08);border:2px solid #58cc02;display:block}
+.fb.no{background:rgba(255,75,75,0.08);border:2px solid #ff4b4b;display:block}
+.fbtop{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.fbtitle{font-size:15px;font-weight:900}
+.fb.ok .fbtitle{color:#58cc02}.fb.no .fbtitle{color:#ff4b4b}
+.fbexp{font-size:12px;color:#aaaacc;line-height:1.6}
+.fbrty{font-size:11px;color:#fac775;font-weight:700;background:rgba(250,199,117,0.1);border-radius:8px;padding:4px 10px;display:inline-block;margin-top:6px}
+.abtn{width:100%;padding:15px;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff;cursor:pointer;transition:all 0.2s}
+.abtn.vfy{background:#58cc02}.abtn.vfy:hover{background:#46a302}
+.abtn.cnt{background:#1cb0f6}.abtn.cnt:hover{background:#0d9de0}
+.abtn:disabled{background:#2a2a4a;color:#5a5a7a;cursor:default}
+.cwrap{padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:100vh;justify-content:center}
+.ctrophy{font-size:80px;margin-bottom:10px}
+.cmsc{font-size:60px;margin-bottom:14px}
+.ctitle{font-size:26px;font-weight:900;color:#fff;margin-bottom:6px}
+.csub{font-size:14px;color:#8888aa;font-weight:600;margin-bottom:28px;line-height:1.5}
+.cstats{display:flex;gap:10px;margin-bottom:28px;width:100%}
+.cst{flex:1;background:#1a1a2e;border:2px solid #2a2a4a;border-radius:16px;padding:14px 8px;text-align:center}
+.cico{font-size:24px;margin-bottom:4px}.cval{font-size:20px;font-weight:900;color:#fff}
+.clbl{font-size:10px;color:#8888aa;font-weight:700;margin-top:2px}
+.cbtn{width:100%;max-width:300px;padding:15px;background:#58cc02;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff;cursor:pointer;transition:all 0.2s;margin-bottom:10px}
+.cbtn:hover{background:#46a302}
+.cbtn2{width:100%;max-width:300px;padding:14px;background:transparent;border:2px solid #2a2a4a;border-radius:14px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:#8888aa;cursor:pointer;transition:all 0.2s}
+.cbtn2:hover{border-color:#58cc02;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="sc-onboard" class="screen active">
+<div class="ob">
+  <div class="logo"><div class="logo-ico">&lt;/&gt;</div><div class="logo-txt">Code<span>lingo</span></div></div>
+  <div class="ob-title">Aprenda programacao jogando!</div>
+  <div class="ob-sub">50 licoes por linguagem - 15 questoes cada<br>Errou? A questao volta no final!</div>
+  <div class="sec">Escolha seu personagem</div>
+  <div class="cgrid">
+    <div class="cc" id="cc-byte" onclick="pickChar('byte')"><span class="emo">&#x1F916;</span><div class="cnm">Byte</div><div class="cro">IA Curiosa</div><div class="ctr">Dicas auto</div></div>
+    <div class="cc" id="cc-nix" onclick="pickChar('nix')"><span class="emo">&#x1F9D9;</span><div class="cnm">Nix</div><div class="cro">Hacker Mistico</div><div class="ctr">Explica o porque</div></div>
+    <div class="cc" id="cc-kira" onclick="pickChar('kira')"><span class="emo">&#x1F98A;</span><div class="cnm">Kira</div><div class="cro">Dev Veloz</div><div class="ctr">Desafio puro</div></div>
+    <div class="cc" id="cc-zara" onclick="pickChar('zara')"><span class="emo">&#x1F431;</span><div class="cnm">Zara</div><div class="cro">Cat Debugger</div><div class="ctr">Detecta erros</div></div>
+  </div>
+  <div class="sec">Escolha seu nivel</div>
+  <div class="llist">
+    <div class="lc" id="lc-ini" onclick="pickLvl('ini')"><div class="lc-ico">&#x1F331;</div><div class="lc-info"><div class="lc-nm">Iniciante</div><div class="lc-ds">Nunca programei</div></div><span class="bdg bg">Facil</span></div>
+    <div class="lc" id="lc-med" onclick="pickLvl('med')"><div class="lc-ico">&#x26A1;</div><div class="lc-info"><div class="lc-nm">Medio</div><div class="lc-ds">Conheco o basico</div></div><span class="bdg ba">Moderado</span></div>
+    <div class="lc" id="lc-pro" onclick="pickLvl('pro')"><div class="lc-ico">&#x1F525;</div><div class="lc-info"><div class="lc-nm">Profissional</div><div class="lc-ds">Programo ha anos</div></div><span class="bdg br">Dificil</span></div>
+  </div>
+  <button class="gobtn" id="gobtn" disabled onclick="goHome()">Comecar</button>
+</div>
+</div>
+
+<div id="sc-home" class="screen">
+  <div class="hhdr">
+    <div class="hrow">
+      <div class="hmsc" id="hmsc">&#x1F916;</div>
+      <div><div class="pnm" id="pnm">Jogador</div><div class="plv" id="plv">Iniciante</div></div>
+      <div class="pills"><div class="pill">&#x1F525;<span id="hstreak">1</span></div><div class="pill">&#x2B50;<span id="hxp">0</span></div></div>
+    </div>
+    <div class="xprow"><span>Progresso</span><span id="hpct">0%</span></div>
+    <div class="xptrack"><div class="xpbar" id="hxpbar" style="width:0%"></div></div>
+  </div>
+  <div class="lwrap">
+    <div class="lttl">Escolha sua linguagem</div>
+    <div class="lgrid">
+      <div class="lngc" onclick="openLang('python')"><span class="lico">&#x1F40D;</span><div class="lnm">Python</div><div class="lds">50 licoes</div><div class="lprog"><div class="lfill" id="lp-py" style="width:0%;background:#58cc02"></div></div></div>
+      <div class="lngc" onclick="openLang('js')"><span class="lico">&#x26A1;</span><div class="lnm">JavaScript</div><div class="lds">50 licoes</div><div class="lprog"><div class="lfill" id="lp-js" style="width:0%;background:#ffd900"></div></div></div>
+      <div class="lngc" onclick="openLang('sql')"><span class="lico">&#x1F5C4;&#xFE0F;</span><div class="lnm">SQL</div><div class="lds">50 licoes</div><div class="lprog"><div class="lfill" id="lp-sql" style="width:0%;background:#1cb0f6"></div></div></div>
+      <div class="lngc lkd"><span class="lico">&#x1F980;</span><div class="lnm">Rust</div><div class="lds">Em breve</div><div class="lprog"><div class="lfill" style="width:0%;background:#ff6b35"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="sc-lessons" class="screen">
+  <div class="lshdr">
+    <button class="back" onclick="goTo('home')">&#8592;</button>
+    <div class="lshinfo"><div class="lshnm" id="lshnm"></div><div class="lshtg" id="lshtg"></div></div>
+    <div style="font-size:28px" id="lsmsc">&#x1F916;</div>
+  </div>
+  <div class="lsbody" id="lsbody"></div>
+</div>
+
+<div id="sc-quiz" class="screen">
+  <div class="qhdr">
+    <button class="back" onclick="exitQuiz()">&#x2715;</button>
+    <div class="qtrack"><div class="qfill" id="qfill"></div></div>
+    <div class="hts" id="hearts"></div>
+  </div>
+  <div class="qbody" id="qbody"></div>
+</div>
+
+<div id="sc-complete" class="screen">
+  <div class="cwrap">
+    <div class="ctrophy" id="ctrophy">&#x1F3C6;</div>
+    <div class="cmsc" id="cmsc">&#x1F916;</div>
+    <div class="ctitle" id="ctitle">Licao completa!</div>
+    <div class="csub" id="csub"></div>
+    <div class="cstats">
+      <div class="cst"><div class="cico">&#x2B50;</div><div class="cval" id="cxp">+20</div><div class="clbl">XP</div></div>
+      <div class="cst"><div class="cico">&#x2705;</div><div class="cval" id="cacc">100%</div><div class="clbl">Precisao</div></div>
+      <div class="cst"><div class="cico">&#x1F504;</div><div class="cval" id="cret">0</div><div class="clbl">Refeitas</div></div>
+      <div class="cst"><div class="cico">&#x1F525;</div><div class="cval" id="cstr">1</div><div class="clbl">Sequencia</div></div>
+    </div>
+    <button class="cbtn" onclick="goTo('lessons')">Proxima licao</button>
+    <button class="cbtn2" onclick="goTo('home')">Voltar ao inicio</button>
+  </div>
+</div>
+
+</div>
+<script>
+var CHARS = {
+  byte: {e:'&#x1F916;', n:'Byte', ok:['Compilado!','Logica perfeita!','Bytes nao mentem!'], no:['Debug necessario...','Analisando erro...','Recalculando...']},
+  nix:  {e:'&#x1F9D9;', n:'Nix',  ok:['Feitico executado!','O grimorio aprova!','Magia de codigo!'], no:['O oraculo discorda...','Medite e tente...','As runas discordam...']},
+  kira: {e:'&#x1F98A;', n:'Kira', ok:['Turbo ativado!','Rapido e certeiro!','Isso ai!'], no:['Deslize! Mas segue!','Errou, nao para!','Vira a chave!']},
+  zara: {e:'&#x1F431;', n:'Zara', ok:['Correto! Nyaa~','Bug nao passa!','Debugado com patas!'], no:['Esse bug...','Erro detectado!','Farejarei a certa...']}
+};
+
+var LVLS = {
+  ini: {label:'Iniciante', lives:5, mult:1},
+  med: {label:'Medio',     lives:3, mult:1.5},
+  pro: {label:'Pro',       lives:2, mult:2.2}
+};
+
+var CURR = {
+  python:[
+    {u:'Fundamentos',ls:[
+      {n:'Variaveis e Tipos',d:'int, str, float, bool',i:'&#x1F4E6;'},
+      {n:'Operadores',d:'Aritmeticos, comparacao, logicos',i:'&#x2795;'},
+      {n:'Strings',d:'Metodos, fatiamento, f-strings',i:'&#x1F4DD;'},
+      {n:'Input e Output',d:'input() e print()',i:'&#x2328;&#xFE0F;'},
+      {n:'Condicionais',d:'if, elif, else',i:'&#x1F500;'},
+      {n:'Loops for',d:'range(), iteracao em listas',i:'&#x1F504;'},
+      {n:'Loops while',d:'Repeticao condicional',i:'&#x1F501;'},
+      {n:'Listas',d:'Criacao, acesso, metodos',i:'&#x1F4CB;'},
+      {n:'Tuplas',d:'Sequencias imutaveis',i:'&#x1F512;'},
+      {n:'Dicionarios',d:'Chave-valor, metodos',i:'&#x1F4D6;'}
+    ]},
+    {u:'Funcoes',ls:[
+      {n:'Funcoes def',d:'Definir e chamar funcoes',i:'&#x2699;&#xFE0F;'},
+      {n:'Parametros',d:'args, kwargs, defaults',i:'&#x1F3AF;'},
+      {n:'Return',d:'Retornar valores',i:'&#x21A9;&#xFE0F;'},
+      {n:'Escopo',d:'Local, global, nonlocal',i:'&#x1F310;'},
+      {n:'Lambda',d:'Funcoes anonimas',i:'&#x03BB;'},
+      {n:'Modulos',d:'import, from, as',i:'&#x1F4E6;'},
+      {n:'Recursao',d:'Funcoes recursivas',i:'&#x1F300;'},
+      {n:'Decorators',d:'@wraps e decoradores',i:'&#x1F381;'},
+      {n:'Generators',d:'yield e lazy eval',i:'&#x26A1;'},
+      {n:'Closures',d:'Captura de variaveis',i:'&#x1F517;'}
+    ]},
+    {u:'Estruturas Avancadas',ls:[
+      {n:'List Comprehension',d:'[x for x in ...]',i:'&#x26A1;'},
+      {n:'Dict Comprehension',d:'{k:v for ...}',i:'&#x1F5FA;&#xFE0F;'},
+      {n:'Sets',d:'Conjuntos',i:'&#x1F535;'},
+      {n:'Slicing',d:'lista[start:stop:step]',i:'&#x2702;&#xFE0F;'},
+      {n:'Unpacking',d:'a, b = [1, 2]',i:'&#x1F4E4;'},
+      {n:'zip e map',d:'Combinar iteraveis',i:'&#x1F91D;'},
+      {n:'filter e reduce',d:'Prog. funcional',i:'&#x1F53D;'},
+      {n:'sorted e key',d:'Ordenacao customizada',i:'&#x1F522;'},
+      {n:'enumerate',d:'Indice + valor',i:'&#x1F522;'},
+      {n:'any e all',d:'Verificacoes booleanas',i:'&#x2705;'}
+    ]},
+    {u:'OOP',ls:[
+      {n:'Classes e Objetos',d:'class e __init__',i:'&#x1F3D7;&#xFE0F;'},
+      {n:'Heranca',d:'Subclasses e super()',i:'&#x1F9EC;'},
+      {n:'Encapsulamento',d:'Atributos privados',i:'&#x1F512;'},
+      {n:'Polimorfismo',d:'Metodos adaptaveis',i:'&#x1F3AD;'},
+      {n:'Metodos Especiais',d:'__str__, __len__',i:'&#x2728;'},
+      {n:'Properties',d:'@property',i:'&#x1F39B;&#xFE0F;'},
+      {n:'Class e Static',d:'@classmethod',i:'&#x1F4CC;'},
+      {n:'ABC',d:'Classes abstratas',i:'&#x1F3DB;&#xFE0F;'},
+      {n:'Dataclasses',d:'@dataclass',i:'&#x1F4CA;'},
+      {n:'Protocolos',d:'Duck typing',i:'&#x1F986;'}
+    ]},
+    {u:'Avancado',ls:[
+      {n:'Excecoes',d:'try, except, finally',i:'&#x1F6A8;'},
+      {n:'Context Managers',d:'with statement',i:'&#x1F6AA;'},
+      {n:'Arquivos',d:'open(), read, write',i:'&#x1F4C2;'},
+      {n:'JSON',d:'Serializacao',i:'&#x1F4C4;'},
+      {n:'Regex',d:'Expressoes regulares',i:'&#x1F50D;'},
+      {n:'Threading',d:'Threads e GIL',i:'&#x1F9F5;'},
+      {n:'Asyncio',d:'async/await',i:'&#x26A1;'},
+      {n:'Type Hints',d:'Tipagem estatica',i:'&#x1F3F7;&#xFE0F;'},
+      {n:'Performance',d:'Profiling e otimizacao',i:'&#x1F680;'},
+      {n:'Testes',d:'unittest e pytest',i:'&#x1F9EA;'}
+    ]}
+  ],
+  js:[
+    {u:'Fundamentos',ls:[
+      {n:'let, const e var',d:'Declaracao, escopo, hoisting',i:'&#x1F4E6;'},
+      {n:'Tipos Primitivos',d:'string, number, boolean, null',i:'&#x1F522;'},
+      {n:'Operadores',d:'Aritmeticos, logicos, ternario',i:'&#x2795;'},
+      {n:'Template Literals',d:'Backticks, interpolacao',i:'&#x1F4DD;'},
+      {n:'Condicionais',d:'if/else, switch, ternario',i:'&#x1F500;'},
+      {n:'Loops',d:'for, while, for...of, for...in',i:'&#x1F504;'},
+      {n:'Funcoes',d:'function e hoisting',i:'&#x2699;&#xFE0F;'},
+      {n:'Arrow Functions',d:'=>, this lexico',i:'&#x27A1;&#xFE0F;'},
+      {n:'Arrays',d:'map, filter, reduce, find',i:'&#x1F4CB;'},
+      {n:'Objetos',d:'Propriedades e metodos',i:'&#x1F4D6;'}
+    ]},
+    {u:'DOM e Eventos',ls:[
+      {n:'Selecao DOM',d:'querySelector, getElementById',i:'&#x1F3AF;'},
+      {n:'Manipulacao DOM',d:'innerHTML, classList',i:'&#x1F527;'},
+      {n:'Eventos',d:'addEventListener',i:'&#x1F442;'},
+      {n:'Event Object',d:'target, preventDefault',i:'&#x1F3AB;'},
+      {n:'Event Bubbling',d:'Propagacao, delegation',i:'&#x1FAE7;'},
+      {n:'Formularios',d:'Submit, validacao',i:'&#x1F4CB;'},
+      {n:'Local Storage',d:'setItem, getItem',i:'&#x1F4BE;'},
+      {n:'Fetch API',d:'Requisicoes HTTP',i:'&#x1F310;'},
+      {n:'Promises',d:'.then(), .catch()',i:'&#x1F91D;'},
+      {n:'Async/Await',d:'Codigo assincrono',i:'&#x26A1;'}
+    ]},
+    {u:'ES6+',ls:[
+      {n:'Destructuring',d:'Arrays e objetos',i:'&#x1F4E4;'},
+      {n:'Spread e Rest',d:'...operador',i:'&#x1F4A8;'},
+      {n:'Modulos ES',d:'import e export',i:'&#x1F4E6;'},
+      {n:'Classes',d:'class, extends, super',i:'&#x1F3D7;&#xFE0F;'},
+      {n:'Map e Set',d:'Novas estruturas',i:'&#x1F5FA;&#xFE0F;'},
+      {n:'Symbol',d:'Tipo primitivo unico',i:'&#x1F511;'},
+      {n:'WeakMap',d:'Referencias fracas',i:'&#x1F578;&#xFE0F;'},
+      {n:'Generators',d:'function* e yield',i:'&#x1F300;'},
+      {n:'Proxy e Reflect',d:'Meta-programacao',i:'&#x1FA84;'},
+      {n:'Iteradores',d:'Protocolo de iteracao',i:'&#x1F501;'}
+    ]},
+    {u:'Avancado',ls:[
+      {n:'Closures',d:'Escopo e captura',i:'&#x1F517;'},
+      {n:'Prototypes',d:'Cadeia prototipica',i:'&#x1F9EC;'},
+      {n:'This binding',d:'call, apply, bind',i:'&#x1F3AF;'},
+      {n:'Event Loop',d:'Call stack e microtasks',i:'&#x2699;&#xFE0F;'},
+      {n:'Memory',d:'Garbage collection',i:'&#x1F5D1;&#xFE0F;'},
+      {n:'Regex JS',d:'Expressoes regulares',i:'&#x1F50D;'},
+      {n:'Error Handling',d:'try/catch avancado',i:'&#x1F6A8;'},
+      {n:'Performance',d:'Debounce, throttle',i:'&#x1F680;'},
+      {n:'Design Patterns',d:'Observer, Factory',i:'&#x1F3DB;&#xFE0F;'},
+      {n:'TypeScript Intro',d:'Tipagem no JS',i:'&#x1F3F7;&#xFE0F;'}
+    ]},
+    {u:'Node e Ecossistema',ls:[
+      {n:'Node.js Basico',d:'CommonJS e npm',i:'&#x1F7E9;'},
+      {n:'npm e Package.json',d:'Scripts, dependencias',i:'&#x1F4E6;'},
+      {n:'Express Basico',d:'Rotas e middleware',i:'&#x1F682;'},
+      {n:'REST APIs',d:'GET, POST, PUT, DELETE',i:'&#x1F310;'},
+      {n:'JSON handling',d:'parse, stringify',i:'&#x1F4C4;'},
+      {n:'File System',d:'fs module',i:'&#x1F4C2;'},
+      {n:'Streams',d:'Leitura em fluxo',i:'&#x1F30A;'},
+      {n:'Jest e Testing',d:'describe, test, expect',i:'&#x1F9EA;'},
+      {n:'Bundlers',d:'Webpack e Vite',i:'&#x1F4E6;'},
+      {n:'React Intro',d:'JSX e componentes',i:'&#x269B;&#xFE0F;'}
+    ]}
+  ],
+  sql:[
+    {u:'Consultas Basicas',ls:[
+      {n:'SELECT Basico',d:'SELECT, FROM, colunas',i:'&#x1F50D;'},
+      {n:'WHERE',d:'Filtros, operadores',i:'&#x1F39B;&#xFE0F;'},
+      {n:'ORDER BY',d:'ASC, DESC',i:'&#x1F522;'},
+      {n:'LIMIT e OFFSET',d:'Paginacao',i:'&#x1F4D1;'},
+      {n:'DISTINCT',d:'Remover duplicatas',i:'&#x2728;'},
+      {n:'Operadores SQL',d:'BETWEEN, IN, EXISTS',i:'&#x2795;'},
+      {n:'LIKE e Wildcards',d:'Busca por padrao',i:'&#x1F50E;'},
+      {n:'NULL Handling',d:'IS NULL, COALESCE',i:'&#x2753;'},
+      {n:'Aliases',d:'AS para colunas',i:'&#x1F3F7;&#xFE0F;'},
+      {n:'CASE WHEN',d:'Logica condicional',i:'&#x1F500;'}
+    ]},
+    {u:'JOINs',ls:[
+      {n:'INNER JOIN',d:'Intersecao de tabelas',i:'&#x1F517;'},
+      {n:'LEFT JOIN',d:'Todos da esquerda',i:'&#x2B05;&#xFE0F;'},
+      {n:'RIGHT JOIN',d:'Todos da direita',i:'&#x27A1;&#xFE0F;'},
+      {n:'FULL OUTER JOIN',d:'Uniao total',i:'&#x1F504;'},
+      {n:'CROSS JOIN',d:'Produto cartesiano',i:'&#x2716;&#xFE0F;'},
+      {n:'SELF JOIN',d:'Tabela com ela mesma',i:'&#x1FA9E;'},
+      {n:'Multiplos JOINs',d:'Encadear tabelas',i:'&#x1F517;'},
+      {n:'JOIN com ON',d:'Condicoes complexas',i:'&#x2699;&#xFE0F;'},
+      {n:'Subquery vs JOIN',d:'Quando usar cada',i:'&#x1F914;'},
+      {n:'NATURAL JOIN',d:'Join automatico',i:'&#x1F33F;'}
+    ]},
+    {u:'Agregacao',ls:[
+      {n:'COUNT, SUM, AVG',d:'Funcoes de agregacao',i:'&#x1F4CA;'},
+      {n:'MIN e MAX',d:'Extremos de valores',i:'&#x1F4C8;'},
+      {n:'GROUP BY',d:'Agrupar e agregar',i:'&#x1F465;'},
+      {n:'HAVING',d:'Filtrar grupos',i:'&#x1F3AF;'},
+      {n:'ROLLUP',d:'Totais hierarquicos',i:'&#x1F4C9;'},
+      {n:'GROUPING SETS',d:'Multiplas dimensoes',i:'&#x1F9E9;'},
+      {n:'Window Functions',d:'OVER, PARTITION BY',i:'&#x1FA9F;'},
+      {n:'ROW_NUMBER',d:'Numerar linhas',i:'&#x1F522;'},
+      {n:'RANK e DENSE_RANK',d:'Rankear resultados',i:'&#x1F3C6;'},
+      {n:'LAG e LEAD',d:'Linha anterior/proxima',i:'&#x2195;&#xFE0F;'}
+    ]},
+    {u:'Modificacao',ls:[
+      {n:'INSERT',d:'Inserir linhas',i:'&#x2795;'},
+      {n:'UPDATE',d:'Atualizar dados',i:'&#x270F;&#xFE0F;'},
+      {n:'DELETE',d:'Remover linhas',i:'&#x1F5D1;&#xFE0F;'},
+      {n:'UPSERT',d:'INSERT ON CONFLICT',i:'&#x1F504;'},
+      {n:'Transacoes',d:'BEGIN, COMMIT, ROLLBACK',i:'&#x1F512;'},
+      {n:'TRUNCATE',d:'Limpar tabela',i:'&#x1F9F9;'},
+      {n:'CTE (WITH)',d:'Common Table Expressions',i:'&#x1F4CB;'},
+      {n:'Views',d:'Consultas salvas',i:'&#x1F441;&#xFE0F;'},
+      {n:'Stored Procedures',d:'Logica no banco',i:'&#x2699;&#xFE0F;'},
+      {n:'Triggers',d:'Acoes automaticas',i:'&#x26A1;'}
+    ]},
+    {u:'Design e Otimizacao',ls:[
+      {n:'Tipos de Dados',d:'VARCHAR, INT, DATE',i:'&#x1F522;'},
+      {n:'Chaves Primarias',d:'PRIMARY KEY, SERIAL',i:'&#x1F5DD;&#xFE0F;'},
+      {n:'Chaves Estrangeiras',d:'FOREIGN KEY',i:'&#x1F517;'},
+      {n:'Indices',d:'Criar e quando usar',i:'&#x1F4C7;'},
+      {n:'Normalizacao',d:'1NF, 2NF, 3NF',i:'&#x1F4D0;'},
+      {n:'EXPLAIN',d:'Plano de query',i:'&#x1F50D;'},
+      {n:'Subqueries',d:'Consultas aninhadas',i:'&#x1FA86;'},
+      {n:'Funcoes de String',d:'CONCAT, SUBSTRING',i:'&#x1F4DD;'},
+      {n:'Funcoes de Data',d:'NOW, DATEDIFF',i:'&#x1F4C5;'},
+      {n:'Performance',d:'Particionamento, cache',i:'&#x1F680;'}
+    ]}
+  ]
+};
+
+var QB = {};
+
+QB['python-0'] = [
+  {t:'m', q:'Qual o tipo de: x = 42', code:'', opts:[['int',true],['str',false],['float',false],['bool',false]], exp:'42 e um numero inteiro, portanto o tipo e int. Use type(x) para verificar.'},
+  {t:'f', q:'Complete para criar uma variavel string:', before:'nome = ', ans:'"Python"', after:'', chips:['"Python"',"'Python'","Python","(Python)"], exp:'Strings em Python usam aspas simples ou duplas. Ambas sao validas.'},
+  {t:'m', q:'Qual valor e falsy em Python?', code:'', opts:[['0',true],['1',false],['"texto"',false],['[1,2]',false]], exp:'Em Python: 0, None, "", [], {} sao falsy. Qualquer numero nao-zero e truthy.'},
+  {t:'m', q:'Como converter string para int?', code:'', opts:[['int("42")',true],['str(42)',false],['float("42")',false],['parse("42")',false]], exp:'int() converte para inteiro. int("3.14") lanca ValueError - use float() primeiro.'},
+  {t:'f', q:'Complete para saber o tipo:', before:'print(', ans:'type(x)', after:')', chips:['type(x)','typeof x','x.type()','class(x)'], exp:'A funcao type() retorna o tipo de qualquer objeto Python.'},
+  {t:'m', q:'Resultado de 10 // 3?', code:'', opts:[['3',true],['3.33',false],['1',false],['Erro',false]], exp:'// e divisao inteira (floor division). 10 // 3 = 3 pois 3*3=9 e o resto e descartado.'},
+  {t:'m', q:'O que print(type(True)) exibe?', code:'', opts:[["<class 'bool'>",true],["<class 'int'>",false],["True",false],["bool",false]], exp:'bool e subclasse de int em Python. True==1 mas type(True) retorna bool.'},
+  {t:'f', q:'Complete para criar um float:', before:'pi = ', ans:'3.14', after:'', chips:['3.14','"3.14"','int(3.14)','3,14'], exp:'Floats usam ponto como separador decimal, nunca virgula.'},
+  {t:'m', q:'Resultado: a, b = 1, 2. Valor de b?', code:'', opts:[['2',true],['1',false],['a',false],['Erro',false]], exp:'Python suporta atribuicao multipla (tuple unpacking). a=1 e b=2.'},
+  {t:'m', q:'Resultado de 2 ** 8?', code:'', opts:[['256',true],['16',false],['28',false],['Erro',false]], exp:'** e o operador de potencia. 2**8 = 256.'},
+  {t:'f', q:'Complete a f-string:', before:'nome = "Ana"\nprint(f"Ola, ', ans:'{nome}', after:'!")', chips:['{nome}','nome','{("nome")}','(nome)'], exp:'F-strings (Python 3.6+) permitem expressoes dentro de {}.'},
+  {t:'m', q:'O que None representa?', code:'', opts:[['Ausencia de valor',true],['Zero',false],['Falso',false],['String vazia',false]], exp:'None e o objeto nulo do Python. Use "is None" para comparar.'},
+  {t:'m', q:'Resultado de bool("")?', code:'', opts:[['False',true],['True',false],['""',false],['Erro',false]], exp:'bool() em string vazia retorna False. Strings nao-vazias sao truthy.'},
+  {t:'f', q:'Converta string para inteiro:', before:'x = ', ans:'int("10")', after:'\nprint(x + 5)', chips:['int("10")','str("10")','float("10")','num("10")'], exp:'int() converte strings numericas para inteiro.'},
+  {t:'m', q:'Qual operador verifica igualdade?', code:'', opts:[['==',true],['=',false],['===',false],['is',false]], exp:'== compara valores. = e atribuicao. === nao existe em Python. is compara identidade.'}
+];
+
+QB['python-4'] = [
+  {t:'m', q:'O que este codigo imprime?', code:'x = 10\nif x > 5:\n    print("grande")\nelse:\n    print("pequeno")', opts:[['grande',true],['pequeno',false],['10',false],['Erro',false]], exp:'x=10 > 5 e True, entao executa o bloco if e imprime "grande".'},
+  {t:'f', q:'Complete o elif:', before:'nota = 7\nif nota >= 9:\n    print("A")\n', ans:'elif nota >= 7:', after:'\n    print("B")', chips:['elif nota >= 7:','else nota >= 7:','elseif nota >= 7:','or nota >= 7:'], exp:'Python usa elif (nao elseif). So e testado se os anteriores forem False.'},
+  {t:'m', q:'Qual operador logico significa E?', code:'', opts:[['and',true],['&&',false],['&',false],['AND',false]], exp:'Python usa palavras: and, or, not. Nao usa && ou ||.'},
+  {t:'m', q:'O que "not True" retorna?', code:'', opts:[['False',true],['True',false],['None',false],['0',false]], exp:'not inverte o booleano. not True retorna False.'},
+  {t:'f', q:'Complete o operador ternario:', before:'x = 10\nresult = "par" ', ans:'if x % 2 == 0 else "impar"', after:'', chips:['if x % 2 == 0 else "impar"','? "par" : "impar"','when x%2==0','if(x%2==0)'], exp:'Ternario Python: valor_true if condicao else valor_false.'},
+  {t:'m', q:'Resultado: 5 > 3 and 2 < 1?', code:'', opts:[['False',true],['True',false],['Erro',false],['None',false]], exp:'and retorna True apenas se AMBOS forem True. 2<1 e False, entao False.'},
+  {t:'m', q:'Como checar se x esta entre 1 e 10?', code:'', opts:[['1 <= x <= 10',true],['1 < x > 10',false],['x >= 1 && x <= 10',false],['between(1,x,10)',false]], exp:'Python permite chaining de comparacoes: 1 <= x <= 10.'},
+  {t:'f', q:'Complete para checar se e None:', before:'valor = None\nif valor ', ans:'is None:', after:'\n    print("vazio")', chips:['is None:','== None:','= None:','equals None:'], exp:'Use "is None" nao "== None". is verifica identidade de objeto.'},
+  {t:'m', q:'O que or faz se o primeiro e True?', code:'', opts:[['Retorna o primeiro sem avaliar o segundo',true],['Avalia os dois',false],['Retorna True',false],['Retorna None',false]], exp:'Short-circuit: or retorna o primeiro valor truthy sem avaliar o resto.'},
+  {t:'m', q:'Qual bloco executa?', code:'x = 0\nif x:\n    print("A")\nelif not x:\n    print("B")\nelse:\n    print("C")', opts:[['B',true],['A',false],['C',false],['Erro',false]], exp:'0 e falsy entao if x e False. not 0 = True entao elif executa.'},
+  {t:'f', q:'Complete para checar multiplos valores:', before:'x = 5\nif x ', ans:'in [1, 3, 5, 7]:', after:'\n    print("impar pequeno")', chips:['in [1, 3, 5, 7]:','== 1 or 3 or 5:','contains [1,3,5,7]:','in {1,3,5,7}:'], exp:'"in lista" e a forma pythonica de checar multiplos valores.'},
+  {t:'m', q:'O que all([True, True, False]) retorna?', code:'', opts:[['False',true],['True',false],['[False]',false],['Erro',false]], exp:'all() retorna True apenas se TODOS os elementos forem truthy.'},
+  {t:'m', q:'Resultado: True + True + False?', code:'', opts:[['2',true],['True',false],['1',false],['Erro',false]], exp:'bool e subclasse de int. True=1, False=0. 1+1+0=2.'},
+  {t:'f', q:'Complete para evitar erro de tipo:', before:'def dobro(x):\n    if not ', ans:'isinstance(x, (int, float)):', after:'\n        raise TypeError("numero esperado")', chips:['isinstance(x, (int, float)):','type(x) == int:','x is int:','x.__type__ == int:'], exp:'isinstance() e preferivel pois respeita heranca.'},
+  {t:'m', q:'Qual e a diferenca entre if e elif?', code:'', opts:[['elif so executa se o if anterior foi False',true],['Sao identicos',false],['elif e mais rapido',false],['elif pode ter else proprio',false]], exp:'elif (else if) so e avaliado quando todos os if/elif anteriores foram False.'}
+];
+
+QB['js-0'] = [
+  {t:'m', q:'Qual keyword cria variavel reatribuivel?', code:'', opts:[['let',true],['const',false],['var',false],['def',false]], exp:'let permite reatribuicao. const nao permite. var e legado com comportamento confuso.'},
+  {t:'f', q:'Declare uma constante:', before:'', ans:'const PI = 3.14', after:'', chips:['const PI = 3.14','let PI = 3.14','var PI = 3.14','PI = 3.14'], exp:'const deve ser inicializada na declaracao e nao pode ser reatribuida.'},
+  {t:'m', q:'O que e hoisting?', code:'', opts:[['Variaveis var sobem ao topo do escopo',true],['Variaveis sao deletadas',false],['Funcoes sao ignoradas',false],['Tipos sao convertidos',false]], exp:'var e hoisted: a declaracao sobe mas nao a atribuicao. let/const tem TDZ.'},
+  {t:'m', q:'Qual o escopo de let?', code:'', opts:[['Bloco {}',true],['Funcao',false],['Global',false],['Modulo',false]], exp:'let e const tem escopo de bloco. var tem escopo de funcao.'},
+  {t:'m', q:'Resultado: console.log(x); var x = 5;', code:'', opts:[['undefined',true],['5',false],['ReferenceError',false],['null',false]], exp:'var x e hoisted como undefined. A atribuicao nao sobe. Imprime undefined.'},
+  {t:'m', q:'O que acontece ao reatribuir const?', code:'', opts:[['TypeError',true],['SyntaxError',false],['undefined',false],['Silencioso',false]], exp:'Reatribuir const lanca TypeError em runtime.'},
+  {t:'f', q:'Use const com array:', before:'', ans:'const nums = [1, 2, 3]', after:'\nnums.push(4); // OK!', chips:['const nums = [1, 2, 3]','let nums = [1, 2, 3]','var nums = [1, 2, 3]','nums = [1, 2, 3]'], exp:'const impede reatribuicao da variavel, mas o conteudo do array pode ser mutado.'},
+  {t:'m', q:'O que e Temporal Dead Zone?', code:'', opts:[['Periodo entre inicio do escopo e declaracao de let/const',true],['Quando variavel e null',false],['Apos variavel ser deletada',false],['Dentro de uma closure',false]], exp:'TDZ: acessar let/const antes da declaracao lanca ReferenceError.'},
+  {t:'m', q:'const obj = {x:1}; obj.x = 2. Resultado?', code:'', opts:[['obj.x e 2 (permitido)',true],['TypeError',false],['obj.x continua 1',false],['SyntaxError',false]], exp:'const impede reatribuicao da variavel, mas mutacao do objeto e permitida.'},
+  {t:'f', q:'Fix o bug do var em loop:', before:'for (', ans:'let', after:' i=0; i<3; i++) {\n  setTimeout(()=>console.log(i), 0);\n}', chips:['let','var','const','int'], exp:'Use let em loops. Cria novo binding por iteracao, closures capturam valores corretos.'},
+  {t:'m', q:'Diferenca entre let global e var global?', code:'', opts:[['let nao adiciona ao window, var adiciona',true],['Sao iguais',false],['let e mais rapido',false],['var nao funciona no browser',false]], exp:'var no escopo global cria propriedade no window. let/const nao criam.'},
+  {t:'m', q:'Resultado de typeof variavel_nao_declarada?', code:'', opts:[['"undefined"',true],['ReferenceError',false],['null',false],['"null"',false]], exp:'typeof e seguro: nao lanca ReferenceError para variaveis nao declaradas.'},
+  {t:'f', q:'Declare sem valor inicial:', before:'', ans:'let nome;', after:'\nconsole.log(nome); // undefined', chips:['let nome;','const nome;','var nome = null;','let nome = 0;'], exp:'let sem inicializacao recebe undefined. const requer inicializacao obrigatoria.'},
+  {t:'m', q:'Por que evitar var?', code:'', opts:[['Escopo de funcao e hoisting causam bugs',true],['E mais lento',false],['Nao suporta strings',false],['Nao funciona em modulos',false]], exp:'var tem escopo de funcao (nao bloco), permite redeclaracao e hoisting confuso.'},
+  {t:'m', q:'O que Object.freeze() faz?', code:'', opts:[['Impede mutacao de propriedades',true],['Impede reatribuicao da variavel',false],['Congela a referencia como const',false],['Remove propriedades',false]], exp:'Object.freeze() impede adicionar/modificar propriedades. const + freeze = verdadeiramente imutavel.'}
+];
+
+QB['sql-0'] = [
+  {t:'m', q:'Como selecionar todas as colunas?', code:'', opts:[['SELECT * FROM tabela',true],['GET ALL FROM tabela',false],['SELECT ALL tabela',false],['FETCH tabela.*',false]], exp:'SELECT * retorna todas as colunas. Em producao liste colunas explicitas para melhor performance.'},
+  {t:'f', q:'Complete para buscar apenas o nome:', before:'', ans:'SELECT nome FROM clientes', after:'', chips:['SELECT nome FROM clientes','GET nome FROM clientes','SELECT (nome) clientes','PICK nome clientes'], exp:'Especifique as colunas desejadas apos SELECT, separadas por virgula.'},
+  {t:'m', q:'Qual a ordem correta das clausulas?', code:'', opts:[['SELECT > FROM > WHERE > ORDER BY',true],['FROM > SELECT > WHERE > ORDER BY',false],['WHERE > SELECT > FROM > ORDER BY',false],['SELECT > WHERE > FROM > ORDER BY',false]], exp:'A ordem SQL e rigida: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.'},
+  {t:'m', q:'O que SELECT DISTINCT faz?', code:'', opts:[['Remove linhas duplicadas',true],['Seleciona diferentes de NULL',false],['Cria indice unico',false],['Seleciona apenas 1 linha',false]], exp:'DISTINCT opera sobre o conjunto completo de colunas, removendo linhas identicas.'},
+  {t:'f', q:'Selecione apenas os 10 primeiros:', before:'SELECT * FROM produtos ', ans:'LIMIT 10', after:'', chips:['LIMIT 10','TOP 10','FETCH 10','MAX 10'], exp:'LIMIT (MySQL, PostgreSQL) limita linhas retornadas.'},
+  {t:'m', q:'Como selecionar multiplas colunas?', code:'', opts:[['SELECT nome, email FROM clientes',true],['SELECT (nome, email) FROM clientes',false],['SELECT nome AND email FROM clientes',false],['SELECT nome; email FROM clientes',false]], exp:'Liste colunas separadas por virgula apos SELECT.'},
+  {t:'f', q:'Adicione um alias para a coluna:', before:'SELECT nome ', ans:'AS nome_completo', after:' FROM clientes', chips:['AS nome_completo','= nome_completo','TO nome_completo','nome_completo'], exp:'AS cria alias (apelido). Aparece no resultado.'},
+  {t:'m', q:'O que acontece sem WHERE?', code:'', opts:[['Retorna todas as linhas',true],['Retorna apenas a primeira',false],['Erro de sintaxe',false],['Retorna NULL',false]], exp:'Sem WHERE, SELECT retorna todas as linhas. Cuidado em tabelas grandes!'},
+  {t:'m', q:'Como filtrar por texto com padrao?', code:'', opts:[['WHERE nome LIKE "Ana%"',true],['WHERE nome CONTAINS "Ana"',false],['WHERE nome STARTS "Ana"',false],['WHERE nome = "Ana*"',false]], exp:'LIKE usa % para qualquer sequencia e _ para um caractere.'},
+  {t:'f', q:'Ordene por salario decrescente:', before:'SELECT * FROM func ', ans:'ORDER BY salario DESC', after:'', chips:['ORDER BY salario DESC','ORDER BY salario ASC','SORT BY salario DESC','ORDER salario DESC'], exp:'ORDER BY + DESC = decrescente (maior para menor). ASC e o padrao.'},
+  {t:'m', q:'O que COUNT(*) retorna?', code:'', opts:[['Numero de linhas',true],['Soma dos valores',false],['Maior valor',false],['Media',false]], exp:'COUNT(*) conta o numero de linhas. COUNT(col) ignora NULLs.'},
+  {t:'m', q:'Qual a diferenca entre WHERE e HAVING?', code:'', opts:[['WHERE filtra linhas, HAVING filtra grupos',true],['Sao equivalentes',false],['HAVING e para datas',false],['WHERE e mais lento',false]], exp:'WHERE opera antes do GROUP BY. HAVING opera depois do GROUP BY na agregacao.'},
+  {t:'f', q:'Busque clientes cujo nome comeca com A:', before:'SELECT * FROM clientes WHERE nome ', ans:'LIKE "A%"', after:'', chips:['LIKE "A%"','= "A*"','STARTS WITH "A"','CONTAINS "A"'], exp:'LIKE "A%" busca strings que comecam com A. % substitui qualquer sequencia.'},
+  {t:'m', q:'O que IS NULL verifica?', code:'', opts:[['Se o valor e ausente/nulo',true],['Se o valor e zero',false],['Se o valor e falso',false],['Se a coluna existe',false]], exp:'NULL representa ausencia de valor. Nao use = NULL, use IS NULL.'},
+  {t:'m', q:'Para que serve GROUP BY?', code:'', opts:[['Agrupar linhas e aplicar agregacao',true],['Ordenar resultados',false],['Filtrar linhas',false],['Remover duplicatas',false]], exp:'GROUP BY + funcoes de agregacao (COUNT, SUM, AVG) calculam por grupo.'}
+];
+
+function getQs(lang, idx, level) {
+  var key = lang + '-' + idx;
+  var pool = QB[key];
+  if (!pool) {
+    pool = [
+      {t:'m', q:'Qual e o principal uso de ' + CURR[lang][Math.floor(idx/10)].ls[idx%10].n + '?', code:'', opts:[['Organizar e estruturar o codigo',true],['Apenas decorativo',false],['Substituir comentarios',false],['Opcional',false]], exp:'Este topico e essencial para escrever codigo de qualidade em ' + (lang==='js'?'JavaScript':lang==='python'?'Python':'SQL') + '.'},
+      {t:'m', q:'Quando usar ' + CURR[lang][Math.floor(idx/10)].ls[idx%10].n + '?', code:'', opts:[['Sempre que necessario para resolver o problema',true],['Apenas em projetos grandes',false],['Nunca em codigo de producao',false],['So em testes',false]], exp:'Boas praticas de ' + CURR[lang][Math.floor(idx/10)].ls[idx%10].n + ' melhoram legibilidade e manutencao.'},
+      {t:'m', q:'Qual beneficio principal de ' + CURR[lang][Math.floor(idx/10)].ls[idx%10].n + '?', code:'', opts:[['Codigo mais legivel e eficiente',true],['Codigo mais lento',false],['Mais linhas de codigo',false],['Menos seguranca',false]], exp:'Dominar este conceito e fundamental para qualquer programador.'},
+      {t:'m', q:'Como aprender mais sobre ' + CURR[lang][Math.floor(idx/10)].ls[idx%10].n + '?', code:'', opts:[['Praticando e lendo a documentacao oficial',true],['Apenas lendo livros',false],['Assistindo videos sem praticar',false],['Decorando sintaxe',false]], exp:'A melhor forma de aprender programacao e praticando com projetos reais.'},
+      {t:'m', q:'O que evitar ao usar ' + CURR[lang][Math.floor(idx/10)].ls[idx%10].n + '?', code:'', opts:[['Complexidade desnecessaria',true],['Simplicidade',false],['Boas praticas',false],['Documentacao',false]], exp:'Codigo simples e claro e melhor que codigo complexo e confuso.'}
+    ];
+    while (pool.length < 15) {
+      pool = pool.concat(pool);
+    }
+    pool = pool.slice(0, 15);
+  }
+  return pool.slice(0, 15);
+}
+
+var G = {
+  char: 'byte', level: 'ini', xp: 0, streak: 1,
+  lang: null, lesson: null, lessonIdx: 0,
+  qs: [], qi: 0, hearts: 5, correct: 0, retries: 0,
+  answered: false, selFill: null, selOpt: -1, pendingRetry: [],
+  done: {python:[], js:[], sql:[]}
+};
+
+function pickChar(c) {
+  document.querySelectorAll('.cc').forEach(function(e){e.classList.remove('sel');});
+  document.getElementById('cc-'+c).classList.add('sel');
+  G.char = c; checkReady();
+}
+function pickLvl(l) {
+  document.querySelectorAll('.lc').forEach(function(e){e.classList.remove('sel');});
+  document.getElementById('lc-'+l).classList.add('sel');
+  G.level = l; checkReady();
+}
+function checkReady() {
+  document.getElementById('gobtn').disabled = !(G.char && G.level);
+}
+function goHome() {
+  var ch = CHARS[G.char];
+  var lv = LVLS[G.level];
+  document.getElementById('hmsc').innerHTML = ch.e;
+  document.getElementById('lsmsc').innerHTML = ch.e;
+  document.getElementById('cmsc').innerHTML = ch.e;
+  document.getElementById('pnm').textContent = ch.n;
+  document.getElementById('plv').textContent = lv.label;
+  updateStats();
+  goTo('home');
+}
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('sc-'+id).classList.add('active');
+  updateStats();
+}
+function updateStats() {
+  document.getElementById('hstreak').textContent = G.streak;
+  document.getElementById('hxp').textContent = G.xp;
+  var pct = Math.min(100, Math.round((G.xp % 500) / 500 * 100));
+  var bar = document.getElementById('hxpbar');
+  if (bar) bar.style.width = pct + '%';
+  var pctEl = document.getElementById('hpct');
+  if (pctEl) pctEl.textContent = pct + '%';
+  var langs = ['python','js','sql'];
+  var ids = ['py','js','sql'];
+  for (var i=0; i<langs.length; i++) {
+    var done = G.done[langs[i]].length;
+    var total = 50;
+    var el = document.getElementById('lp-'+ids[i]);
+    if (el) el.style.width = Math.round(done/total*100) + '%';
+  }
+}
+function openLang(lang) {
+  G.lang = lang;
+  var meta = {
+    python: {nm:'Python', tg:'50 licoes - Do basico ao avancado'},
+    js:     {nm:'JavaScript', tg:'50 licoes - Web moderna'},
+    sql:    {nm:'SQL', tg:'50 licoes - Banco de dados'}
+  };
+  document.getElementById('lshnm').textContent = meta[lang].nm;
+  document.getElementById('lshtg').textContent = meta[lang].tg;
+  buildLessons(lang);
+  goTo('lessons');
+}
+function buildLessons(lang) {
+  var cur = CURR[lang];
+  var done = G.done[lang];
+  var maxDone = done.length === 0 ? -1 : Math.max.apply(null, done);
+  var nextUnlock = maxDone + 1;
+  var html = '';
+  var idx = 0;
+  for (var ui=0; ui<cur.length; ui++) {
+    html += '<div class="uttl">&#x1F4DA; ' + cur[ui].u + '</div>';
+    for (var li=0; li<cur[ui].ls.length; li++) {
+      var l = cur[ui].ls[li];
+      var i = idx;
+      var isDone = done.indexOf(i) >= 0;
+      var cls = isDone ? 'dn' : '';
+      var click = 'startLesson(' + i + ')';
+      html += '<div class="lrow ' + cls + '" ' + (click ? 'onclick="'+click+'"' : '') + '>';
+      html += '<div class="libox">' + l.i + '</div>';
+      html += '<div class="ltxt"><div class="lnmlbl">' + l.n + '</div><div class="ldslbl">' + l.d + '</div></div>';
+      html += '<div class="lrgt">';
+      if (isDone) {
+        html += '<span style="color:#58cc02;font-size:18px">&#x2713;</span>';
+      } else {
+        html += '<span class="lxp">+' + (20+i*2) + ' XP</span>';
+        html += '<span class="lqs">15 questoes</span>';
+      }
+      html += '</div></div>';
+      idx++;
+    }
+  }
+  document.getElementById('lsbody').innerHTML = html;
+}
+function findLesson(lang, idx) {
+  var cur = CURR[lang];
+  var c = 0;
+  for (var ui=0; ui<cur.length; ui++) {
+    for (var li=0; li<cur[ui].ls.length; li++) {
+      if (c === idx) return cur[ui].ls[li];
+      c++;
+    }
+  }
+  return null;
+}
+function exitQuiz() {
+  if (confirm('Sair da licao? Progresso sera perdido.')) goTo('lessons');
+}
+function startLesson(idx) {
+  G.lessonIdx = idx;
+  G.lesson = findLesson(G.lang, idx);
+  if (!G.lesson) return;
+  G.qs = getQs(G.lang, idx, G.level);
+  G.qi = 0;
+  G.hearts = LVLS[G.level].lives;
+  G.correct = 0;
+  G.retries = 0;
+  G.answered = false;
+  G.selFill = null;
+  G.selOpt = -1;
+  G.pendingRetry = [];
+  for (var i=0; i<G.qs.length; i++) G.qs[i]._ok = false;
+  goTo('quiz');
+  renderQ();
+}
+function renderHearts() {
+  var max = LVLS[G.level].lives;
+  var h = '';
+  for (var i=0; i<max; i++) {
+    h += '<span class="ht' + (i >= G.hearts ? ' lost' : '') + '">&#x2764;&#xFE0F;</span>';
+  }
+  document.getElementById('hearts').innerHTML = h;
+}
+function renderDots() {
+  var h = '<div class="dots">';
+  for (var i=0; i<G.qs.length; i++) {
+    var c = 'dot';
+    if (G.pendingRetry.indexOf(i) >= 0) c += ' retry';
+    else if (i < G.qi) c += G.qs[i]._ok ? ' ok' : ' no';
+    else if (i === G.qi) c += ' cur';
+    h += '<div class="' + c + '"></div>';
+  }
+  h += '</div>';
+  return h;
+}
+function renderQ() {
+  var total = G.qs.length;
+  var qi = G.qi;
+  if (G.qi >= total) {
+    if (G.pendingRetry.length === 0) { finishLesson(); return; }
+    qi = G.pendingRetry[0];
+  }
+  var pct = Math.round((Math.min(G.qi, total) / total) * 100);
+  document.getElementById('qfill').style.width = pct + '%';
+  renderHearts();
+  G.answered = false; G.selFill = null; G.selOpt = -1;
+
+  var q = G.qs[qi];
+  var ch = CHARS[G.char];
+  var lv = LVLS[G.level];
+  var isRetry = G.pendingRetry.indexOf(qi) >= 0 && G.qi >= total;
+  var tips = ['Voce consegue!','Leia com atencao!','Pense com calma...','Confie na logica!'];
+  var tip = isRetry ? 'Vamos tentar de novo!' : tips[Math.floor(Math.random()*tips.length)];
+
+  var retryInfo = G.pendingRetry.length > 0 ? ' - ' + G.pendingRetry.length + ' pra refazer' : '';
+  var html = '';
+  html += renderDots();
+  html += '<div class="qbdg">' + ch.e + ' ' + G.lesson.n + ' - Q' + (Math.min(G.qi,total)+1) + '/' + total + retryInfo + '</div>';
+  html += '<div class="srow"><div class="smsc">' + ch.e + '</div>';
+  html += '<div class="bub"><div class="bmsg">' + tip + '</div>';
+  html += '<div class="bsub">' + lv.label + (isRetry ? ' - Segunda chance!' : '') + '</div></div></div>';
+  html += '<div class="qcard">';
+  html += '<div class="qtype">' + (q.t === 'm' ? 'Multipla escolha' : 'Complete o codigo') + '</div>';
+  html += '<div class="qtxt">' + q.q + '</div>';
+  if (q.t === 'm' && q.code) {
+    html += '<div class="code">' + q.code + '</div>';
+  }
+  if (q.t === 'f') {
+    html += '<div class="code">' + (q.before||'') + '<span class="blank" id="blank">' + (q._attempt||'???') + '</span>' + (q.after||'') + '</div>';
+  }
+  html += '</div>';
+  html += '<div class="fb" id="fb"><div class="fbtop"><span id="fbico" style="font-size:20px"></span><span class="fbtitle" id="fbt"></span></div><div class="fbexp" id="fbe"></div></div>';
+
+  if (q.t === 'm') {
+    html += '<div class="opts">';
+    for (var oi=0; oi<q.opts.length; oi++) {
+      var otxt = q.opts[oi][0];
+      html += '<button class="opt" id="opt' + oi + '" onclick="pickOpt(' + oi + ',' + qi + ')">' + otxt + '</button>';
+    }
+    html += '</div>';
+  } else {
+    html += '<div class="chips">';
+    for (var ci=0; ci<q.chips.length; ci++) {
+      var ctxt = q.chips[ci];
+      html += '<div class="chip" id="chip' + ci + '" onclick="pickChip(' + ci + ',' + qi + ')">' + ctxt + '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '<button class="abtn vfy" id="abtn" disabled onclick="checkAns(' + qi + ')">Verificar</button>';
+  document.getElementById('qbody').innerHTML = html;
+}
+
+function pickOpt(i, qi) {
+  if (G.answered) return;
+  document.querySelectorAll('.opt').forEach(function(b){
+    b.style.borderColor = ''; b.style.background = '';
+  });
+  var b = document.getElementById('opt'+i);
+  if (b) { b.style.borderColor = '#58cc02'; b.style.background = '#0a1f0a'; }
+  G.selOpt = i;
+  var btn = document.getElementById('abtn');
+  if (btn) { btn.disabled = false; btn.dataset.sel = i; }
+}
+
+function pickChip(i, qi) {
+  if (G.answered) return;
+  var q = G.qs[qi];
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  var el = document.getElementById('chip'+i);
+  if (el) el.classList.add('on');
+  G.selFill = q.chips[i];
+  var slot = document.getElementById('blank');
+  if (slot) { slot.textContent = q.chips[i]; slot.style.color = '#c792ea'; }
+  var btn = document.getElementById('abtn');
+  if (btn) btn.disabled = false;
+}
+
+function checkAns(qi) {
+  if (G.answered) { advance(qi); return; }
+  G.answered = true;
+  var q = G.qs[qi];
+  var ch = CHARS[G.char];
+  var ok = false;
+
+  if (q.t === 'm') {
+    var i = parseInt(document.getElementById('abtn').dataset.sel || '0');
+    ok = q.opts[i][1] === true;
+    document.querySelectorAll('.opt').forEach(function(b,j){
+      b.disabled = true;
+      b.style.borderColor = ''; b.style.background = '';
+      if (q.opts[j][1] === true) b.classList.add('ok');
+      else if (j === i && !ok) b.classList.add('no');
+    });
+  } else {
+    ok = (G.selFill === q.ans);
+    var slot = document.getElementById('blank');
+    if (slot) {
+      slot.style.color = ok ? '#58cc02' : '#ff4b4b';
+      if (!ok) {
+        setTimeout(function(){
+          var s = document.getElementById('blank');
+          if (s) { s.textContent = q.ans; s.style.color = '#58cc02'; }
+        }, 700);
+      }
+    }
+  }
+
+  if (ok) {
+    G.correct++;
+    q._ok = true;
+    G.pendingRetry = G.pendingRetry.filter(function(x){return x!==qi;});
+    showFb(true, ch.ok[Math.floor(Math.random()*ch.ok.length)], q.exp, '');
+  } else {
+    G.retries++;
+    G.hearts--;
+    renderHearts();
+    q._ok = false;
+    if (G.pendingRetry.indexOf(qi) < 0) G.pendingRetry.push(qi);
+    var extra = '<div class="fbrty">Esta questao vai voltar no final!</div>';
+    showFb(false, ch.no[Math.floor(Math.random()*ch.no.length)], q.exp, extra);
+    if (G.hearts <= 0) { setTimeout(function(){finishLesson(true);}, 1500); return; }
+  }
+
+  var btn = document.getElementById('abtn');
+  if (btn) { btn.textContent = 'Continuar'; btn.className = 'abtn cnt'; btn.disabled = false; }
+}
+
+function showFb(ok, title, exp, extra) {
+  var fb = document.getElementById('fb');
+  if (!fb) return;
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  document.getElementById('fbico').textContent = ok ? '✅' : '❌';
+  document.getElementById('fbt').textContent = title;
+  document.getElementById('fbe').innerHTML = (exp||'') + (extra||'');
+}
+
+function advance(qi) {
+  var retryMode = G.qi >= G.qs.length;
+  if (!retryMode) {
+    G.qi++;
+  } else {
+    if (G.qs[qi]._ok) {
+      G.pendingRetry = G.pendingRetry.filter(function(x){return x!==qi;});
+    } else {
+      G.pendingRetry = G.pendingRetry.filter(function(x){return x!==qi;});
+      G.pendingRetry.push(qi);
+    }
+  }
+  renderQ();
+}
+
+function finishLesson(noHearts) {
+  noHearts = noHearts || false;
+  var acc = Math.round((G.correct / Math.max(1, G.correct + G.retries)) * 100);
+  var xp = noHearts ? 5 : Math.round((20 + (G.lessonIdx||0)*2) * LVLS[G.level].mult * (acc/100));
+  G.xp += xp;
+  G.streak++;
+  if (!noHearts && G.done[G.lang].indexOf(G.lessonIdx) < 0) {
+    G.done[G.lang].push(G.lessonIdx);
+  }
+  document.getElementById('ctrophy').innerHTML = noHearts ? '&#x1F4AA;' : '&#x1F3C6;';
+  document.getElementById('ctitle').textContent = noHearts ? 'Sem coracoes!' : 'Licao completa!';
+  document.getElementById('csub').textContent = noHearts
+    ? 'Voce aprendeu sobre ' + G.lesson.n + '. Tente novamente!'
+    : G.lesson.n + ' concluida com ' + acc + '% de precisao!';
+  document.getElementById('cxp').textContent = '+' + xp;
+  document.getElementById('cacc').textContent = acc + '%';
+  document.getElementById('cret').textContent = G.retries;
+  document.getElementById('cstr').textContent = G.streak;
+  buildLessons(G.lang);
+  goTo('complete');
+}
+</script>
+</body>
+</html>
